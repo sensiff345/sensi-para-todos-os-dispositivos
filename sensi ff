@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Free Fire – IA Capa</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0d0d0d;
+    color: #fff;
+    padding: 20px;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: #1b1b1b;
+    padding: 25px;
+    border-radius: 12px;
+}
+h1, h2, h3 {
+    color: #ffcc00;
+    text-align: center;
+}
+select, input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: none;
+    font-size: 16px;
+}
+.mode {
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 12px;
+    width: 100%;
+    margin-top: 10px;
+}
+.ai {
+    background: #00ffcc;
+    color: #000;
+    font-weight: bold;
+    padding: 12px;
+    width: 100%;
+    margin-top: 10px;
+}
+.pc-dpi-inputs {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+    justify-content: center;
+}
+.pc-dpi-inputs div {
+    flex: 1;
+    text-align: center;
+}
+.pc-dpi-inputs input {
+    width: 60%;      /* largura menor */
+    font-size: 18px; /* texto maior */
+    padding: 12px;   /* mais grosso/alto */
+    border-radius: 6px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    border: 1px solid #444;
+    padding: 12px;
+    text-align: center;
+}
+th {
+    background: #333;
+    color: #ffcc00;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1 id="title">🎯 Sensibilidade Free Fire</h1>
+
+    <h2 id="deviceLabel">Dispositivo</h2>
+    <select id="device" onchange="updateDevice()">
+        <option value="samsung">Samsung</option>
+        <option value="xiaomi">Xiaomi</option>
+        <option value="motorola">Motorola</option>
+        <option value="iphone">iPhone</option>
+        <option value="outros">Android</option>
+        <option value="pc">PC</option>
+    </select>
+
+    <!-- DPI normal -->
+    <div id="dpiBox">
+        <h2 id="dpiLabel">DPI</h2>
+        <input type="number" id="dpi" value="420" min="300" max="800" oninput="update()">
+    </div>
+
+    <!-- DPI do PC separado -->
+    <div id="pcDpiBox" class="pc-dpi-inputs" style="display:none;">
+        <div>
+            <h3>DPI do Mouse</h3>
+            <input type="number" id="dpiMouse" value="800" min="100" max="16000" oninput="update()">
+        </div>
+        <div>
+            <h3>DPI do Emulador</h3>
+            <input type="number" id="dpiEmulador" value="400" min="100" max="16000" oninput="update()">
+        </div>
+    </div>
+
+    <h2>🎮 Perfil do Jogador</h2>
+    <select id="profile" onchange="update()">
+        <option value="stable">🧠 Estável</option>
+        <option value="medium">⚖️ Médio</option>
+        <option value="aggressive">🔥 Agressivo</option>
+    </select>
+
+    <!-- Botões Capa e IA -->
+    <input type="button" id="capaBtn" class="mode" onclick="toggleCapa()">
+    <input type="button" id="iaBtn" class="ai" value="🤖 ATIVAR AJUSTE POR IA" onclick="toggleIA()">
+
+    <table>
+        <tr><th>Configuração</th><th>Valor</th></tr>
+        <tr><td>Geral</td><td id="geral"></td></tr>
+        <tr><td>Ponto Vermelho</td><td id="red"></td></tr>
+        <tr><td>Mira 2x</td><td id="x2"></td></tr>
+        <tr><td>Mira 4x</td><td id="x4"></td></tr>
+        <tr><td>AWM</td><td id="awm"></td></tr>
+        <tr><td>Olhadinha</td><td id="look"></td></tr>
+    </table>
+</div>
+
+<script>
+let capa = false, ia = false;
+
+// elementos do DOM
+const capaBtn = document.getElementById("capaBtn");
+const iaBtn = document.getElementById("iaBtn");
+const dpiBox = document.getElementById("dpiBox");
+const pcDpiBox = document.getElementById("pcDpiBox");
+
+const base={
+    samsung:[98,93,83,68,48,73],
+    xiaomi:[93,88,78,63,43,68],
+    motorola:[98,93,83,68,48,73],
+    iphone:[88,83,73,58,38,63],
+    outros:[93,88,78,63,43,68],
+    pc:[92,88,78,63,43,63]
+};
+
+// Botão Capa
+function setCapaButton(){
+    if(capa){
+        capaBtn.value = "Ligar – Modo Capa 100%";
+        capaBtn.style.background = "green";
+    } else {
+        capaBtn.value = "Desligar – Modo Capa 100%";
+        capaBtn.style.background = "red";
+    }
+}
+
+function toggleCapa(){
+    capa = !capa;
+    setCapaButton();
+    update();
+}
+
+function toggleIA(){
+    ia = !ia;
+    iaBtn.value = ia?"🤖 IA ATIVADA":"🤖 ATIVAR AJUSTE POR IA";
+    update();
+}
+
+// Atualiza dispositivo
+function updateDevice(){
+    const deviceSelect = document.getElementById("device");
+    const d = deviceSelect.value; // mantém a seleção atual
+
+    if(d==="pc"){
+        dpiBox.style.display = "none";
+        pcDpiBox.style.display = "flex";
+    } else {
+        dpiBox.style.display = "block";
+        pcDpiBox.style.display = "none";
+    }
+    update();
+}
+
+// Atualiza valores
+function update(){
+    const d = document.getElementById("device").value;
+    let dpiAdj = 0;
+
+    if(d==="pc"){
+        // Cada campo separado
+        let mouseDpi = parseInt(document.getElementById("dpiMouse").value) || 800;
+        let emuDpi = parseInt(document.getElementById("dpiEmulador").value) || 400;
+        dpiAdj = Math.round((mouseDpi + emuDpi)/1200);
+    } else {
+        let dpiVal = parseInt(document.getElementById("dpi").value) || 420;
+        dpiAdj = Math.round((420 - dpiVal)/40);
+    }
+
+    let profileAdj = {stable:-2, medium:0, aggressive:3}[document.getElementById("profile").value];
+
+    // Calcula valores e limita máximo de 200
+    let values = base[d].map((v,i)=>{
+        let r = v + dpiAdj + (capa?4:0) + profileAdj;
+        if(ia){
+            r += (i===0?2:i===1?3:i===2?2:i===3?1:0);
+        }
+        return Math.min(200, r);
+    });
+
+    ["geral","red","x2","x4","awm","look"].forEach((id,i)=>{
+        document.getElementById(id).innerText = values[i];
+    });
+}
+
+// Inicializa
+setCapaButton();
+updateDevice();
+update();
+</script>
+
+</body>
+</html>
